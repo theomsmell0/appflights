@@ -1,0 +1,24 @@
+{
+  "origens": ["SAO"],
+  "teto_ida_e_volta": {
+    "America do Sul": 1100,
+    "Caribe": 1700,
+    "America Central e Mexico": 2000,
+    "America do Norte": 2200,
+    "Europa": 3150,
+    "Africa": 3600,
+    "Oriente Medio": 4300,
+    "Asia": 5000,
+    "Oceania": 6500
+  },
+  "feeds": [
+    {"nome": "Melhores Destinos", "url": "https://www.melhoresdestinos.com.br/feed"},
+    {"nome": "Passageiro de Primeira", "url": "https://passageirodeprimeira.com/feed/"},
+    {"nome": "Pontos pra Voar", "url": "https://pontospravoar.com/feed/"}
+  ],
+  "idade_maxima_dias": 7,
+  "max_avisos_por_rodada": 8,
+  "repetir_se_cair_pct": 10,
+  "repetir_apos_dias": 14,
+  "servidor_ntfy": "https://ntfy.sh"
+}
