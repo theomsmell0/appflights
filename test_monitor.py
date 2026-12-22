@@ -15,6 +15,8 @@ class Titulos(unittest.TestCase):
             ("Baixou! Passagens aéreas para Santiago a partir de R$ 968 ida e volta", "America do Sul", 968),
             ("Trecho para Santiago a partir de R$ 479 ou 36 mil pontos Azul + taxas", "America do Sul", 958),
             ("Passagens para Miami a partir de R$ 1.865 e voos diretos da Azul por R$ 2.912", "America do Norte", 1865),
+            ("Voos de Belém para Lisboa a partir de R$ 2.900 ida e volta", "Europa", 2900),
+            ("Voos diretos para São Paulo para Punta Cana a partir de R$ 1.850 ida e volta", "Caribe", 1850),
             ("Passagens para Chicago a partir de R$ 2.125 saindo do Rio e mais cidades", "America do Norte", 2125),
             ("África do Sul: voos diretos por R$ 3.252 saindo de SP ou conexão desde R$ 3.484 do Rio", "Africa", 3252),
         ]:
@@ -29,6 +31,7 @@ class Titulos(unittest.TestCase):
             "Voe de Fortaleza para Paris a partir de 89 mil milhas Smiles + taxas",
             "Passagens para Lisboa com R$ 300 OFF",
             "Voos diretos para Nova York por R$ 2.100 ida e volta saindo do Rio de Janeiro",
+            "Voos de Lisboa para Salvador, Belém, Maceió, Recife, Natal e Fortaleza por apenas R$ 485",
             "Voe de Fortaleza para Paris a partir de R$ 2.900 ida e volta",
             "Disney de Paris comemora 35 anos em 2027",
         ]:
@@ -36,14 +39,19 @@ class Titulos(unittest.TestCase):
 
 
 class Api(unittest.TestCase):
-    def ler(self, **extra):
+    def ler(self, origem="SAO", **extra):
         base = {"origin_airport": "GRU", "departure_at": "2027-03-01T10:00:00-03:00", "return_at": "2027-03-10T10:00:00Z", "transfers": 1}
         dados = [{**base, "destination": d, "price": p} for d, p in [("LIS", 2500), ("REC", 300), ("MIA", 9000), ("ZZZ", 10)]]
         with mock.patch.object(m, "baixar", return_value=json.dumps({"success": True, "currency": "brl", "data": dados, **extra}).encode()):
-            return m.ler_api("SAO", "x", CFG, m.ler_json(m.AQUI / "locais.json", {}))
+            return m.ler_api(origem, "x", CFG, m.ler_json(m.AQUI / "locais.json", {}))
 
     def test_so_internacional_abaixo_do_teto(self):
-        self.assertEqual([o["chave"] for o in self.ler()], ["destino:LIS"])
+        self.assertEqual([o["chave"] for o in self.ler()], ["destino:SAO:LIS"])
+
+    def test_belem_separado(self):
+        o = self.ler(origem="BEL")[0]
+        self.assertEqual(o["chave"], "destino:BEL:LIS")
+        self.assertTrue(o["titulo"].startswith("[Belém] "))
 
     def test_recusa_outra_moeda(self):
         with self.assertRaises(RuntimeError):

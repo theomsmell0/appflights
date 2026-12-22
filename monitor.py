@@ -46,9 +46,13 @@ PRECO = re.compile(r"r\$\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?(?![.,]?\d)(?!\s*
 TRECHO = re.compile(r"\b(?:o|por|cada) trecho\b|\btrechos?\b|\bso ida\b|\bsomente ida\b")
 IDA_E_VOLTA = re.compile(r"\bida e volta\b")
 
-# Titulo que cita outra cidade de saida, sem citar Sao Paulo nem "mais cidades", e ignorado.
-OUTRA_SAIDA = re.compile(r"\b(?:saindo|partindo|voe|voos?|passagens|trechos?|volta) (?:de|do|da) (?:rio|belo horizonte|bh|brasilia|curitiba|porto alegre|salvador|recife|fortaleza|campinas|manaus|belem|florianopolis|natal|goiania|vitoria|maceio)\b")
-SAIDA_SP = re.compile(r"\b(?:sao paulo|sp|guarulhos|cidades)\b")
+# Titulo que cita outra cidade de saida, sem citar Sao Paulo, Belem nem "mais cidades", e ignorado.
+OUTRA_SAIDA = re.compile(r"\b(?:saindo|partindo|voe|voos?|passagens|trechos?|volta) (?:de|do|da) (?:rio|belo horizonte|bh|brasilia|curitiba|porto alegre|salvador|recife|fortaleza|campinas|manaus|florianopolis|natal|goiania|vitoria|maceio)\b")
+SAIDA_ACEITA = re.compile(r"\b(?:sao paulo|sp|guarulhos|belem|cidades)\b")
+# Voo do exterior para ca ("de Lisboa para Belem") nao interessa.
+CHEGA_NO_BRASIL = re.compile(r"\bd[eoa] (?:" + "|".join(DESTINOS.values()) + r") para (?:o )?(?:brasil|sao paulo|rio|belem|salvador|recife|fortaleza|natal|maceio|brasilia|belo horizonte|porto alegre|curitiba|florianopolis|manaus)\b")
+SAIDA_BELEM = re.compile(r"\bbelem\b")
+NOMES_ORIGEM = {"SAO": "São Paulo", "BEL": "Belém"}
 
 
 def normalizar(texto):
@@ -65,7 +69,9 @@ def analisar_titulo(titulo, tetos):
     t = normalizar(titulo)
     if not VOO.search(t) or NAO_E_SO_VOO.search(t):
         return None
-    if OUTRA_SAIDA.search(t) and not SAIDA_SP.search(t):
+    if CHEGA_NO_BRASIL.search(t):
+        return None
+    if OUTRA_SAIDA.search(t) and not SAIDA_ACEITA.search(t):
         return None
     regioes = [r for r, rx in DESTINOS_RE.items() if rx.search(t) and r in tetos]
     preco = PRECO.search(t)
@@ -98,6 +104,8 @@ def ler_feed(feed, cfg, agora):
         achado = analisar_titulo(titulo, cfg["teto_ida_e_volta"])
         if achado and achado["preco"] <= achado["teto"]:
             nota = " (estimado: 2x o valor do trecho)" if achado["so_ida"] else ""
+            if SAIDA_BELEM.search(normalizar(titulo)):
+                titulo = f"[Belém] {titulo}"
             ofertas.append({**achado, "chave": link, "titulo": titulo, "link": link,
                             "texto": f"{achado['regiao']}: {reais(achado['preco'])} ida e volta{nota}\nFonte: {feed['nome']}, publicado em {data:%d/%m}"})
     return ofertas
@@ -124,8 +132,8 @@ def ler_api(origem, token, cfg, locais):
         saida, chegada = p.get("origin_airport") or origem, p.get("destination_airport") or p["destination"]
         busca = f"Flights from {saida} to {chegada} on {ida} through {volta}"
         datas = " a ".join("/".join(reversed(d.split("-"))) for d in (ida, volta))
-        ofertas.append({"regiao": regiao, "preco": p["price"], "teto": teto, "chave": f"destino:{p['destination']}",
-                        "titulo": f"{cidade} por {reais(p['price'])} ida e volta",
+        ofertas.append({"regiao": regiao, "preco": p["price"], "teto": teto, "chave": f"destino:{origem}:{p['destination']}",
+                        "titulo": f"[{NOMES_ORIGEM.get(origem, origem)}] {cidade} por {reais(p['price'])} ida e volta",
                         "link": "https://www.google.com/travel/flights?" + urllib.parse.urlencode({"q": busca, "curr": "BRL", "hl": "pt-BR"}),
                         "texto": f"{saida} > {chegada}, {datas}\nParadas na ida: {p.get('transfers', '?')}. Preço visto recentemente: toque para conferir."})
     return ofertas

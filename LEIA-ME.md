@@ -31,5 +31,5 @@ O GitHub pode atrasar alguns minutos os horários agendados. São cerca de 1.440
 ## Ajustes (`config.json`)
 
 - `teto_ida_e_volta`: preço máximo por região, em reais. Diminua para receber menos avisos.
-- `origens`: cidades de saída usadas na busca direta (código IATA). Hoje só São Paulo (`SAO`). Nos sites de promoção, títulos que citam só outra cidade de saída são ignorados; essa regra fica em `OUTRA_SAIDA` e `SAIDA_SP`, no `monitor.py`.
+- `origens`: cidades de saída usadas na busca direta (código IATA). Hoje São Paulo (`SAO`) e Belém (`BEL`), com avisos separados e identificados. Nos sites de promoção, títulos que citam só outra cidade de saída são ignorados; essa regra fica em `OUTRA_SAIDA` e `SAIDA_ACEITA`, no `monitor.py`.
 - `repetir_se_cair_pct`: só avisa de novo sobre um destino se o preço cair pelo menos isso, ou depois de `repetir_apos_dias`.
