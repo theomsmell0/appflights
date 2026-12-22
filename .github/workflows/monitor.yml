@@ -1,7 +1,7 @@
 name: Monitor de passagens
 on:
   schedule:
-    - cron: "11,41 * * * *"
+    - cron: "9,39 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
