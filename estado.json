@@ -1,0 +1,13 @@
+{
+ "falhas": {},
+ "vistos": {
+  "destino:SAO:JNB": {
+   "preco": 3344,
+   "quando": "2026-12-22T14:53:48+00:00"
+  },
+  "destino:SAO:SCL": {
+   "preco": 1028,
+   "quando": "2026-12-22T14:53:48+00:00"
+  }
+ }
+}
